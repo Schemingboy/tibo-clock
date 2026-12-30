@@ -197,11 +197,14 @@ a.q { background: var(--fill); color: var(--ink); border: 1px solid var(--line);
 </head>
 <body>
   <main class="box">
-    <h1>这个地址还没重置出来</h1>
-    <p>你要找的页面不存在，可能链接拼错了，或者旧地址已经搬家。</p>
+    <h1 id="nf-h">这个地址还没重置出来</h1>
+    <p id="nf-p">你要找的页面不存在，可能链接拼错了，或者旧地址已经搬家。</p>
     <div class="acts">
-      <a class="p" href="/tibo-clock/">回到 Tibo 钟</a>
+      <a class="p" id="nf-a" href="/tibo-clock/">回到 Tibo 钟</a>
     </div>
   </main>
+<script>
+(()=>{let l=null;try{l=localStorage.getItem('tibo-clock.v1.lang');}catch{}if(l!=='zh'&&l!=='en'){l=/^zh\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'zh')?'zh':'en';}if(l==='en'){document.documentElement.lang='en';document.title='Page not found · Tibo Clock';document.getElementById('nf-h').textContent="This route hasn't reset yet";document.getElementById('nf-p').textContent="The page you're looking for isn't here — check the link or head back to the clock.";document.getElementById('nf-a').textContent='Back to Tibo Clock';}})();
+</script>
 </body>
 </html>

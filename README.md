@@ -1,8 +1,8 @@
 # Tibo 钟 · Tibo Clock
 
-[![Tibo 钟预览图](./assets/preview.jpg)](https://schemingboy.github.io/tibo-clock/)
+[![Tibo 钟宣传动画](./assets/promo.gif)](https://schemingboy.github.io/tibo-clock/)
 
-把 Codex 负责人 Tibo 的额度重置预告钉在 12 小时表盘上：几点发的帖、预告落在哪段时间、换成你的时区是几号几点。顺带查看 Antigravity、Claude、MiniMax 和 Grok Bot 的公开重置动态。
+把 Codex 负责人 Tibo 的额度重置预告钉在 12 小时表盘上：几点发的帖、预告落在哪段时间、换成你的时区是几号几点。顺带查看 Antigravity、Claude、MiniMax 和 Grok Bot 的公开重置动态。页面按浏览器语言自动切换中英文（右上角可随时手动切换）。
 
 - **在线打开**：<https://schemingboy.github.io/tibo-clock/>
 - **形态**：单页纯静态 HTML，无后端、无构建步骤、无登录、无追踪统计
@@ -19,8 +19,9 @@
 
 发链接到 X、微信、飞书、Discord、Telegram 时，平台会自动读取 `index.html` 顶部的 `og:image` / `twitter:image`（默认指向 `assets/og.jpg`，1200×630）。
 
-- 要换分享卡片：直接覆盖 `assets/og.jpg`（建议保持 1200×630 JPEG/PNG）。
-- 要换仓库预览图：直接覆盖 `assets/preview.jpg`。
+- 要换链接分享静态卡片：直接覆盖 `assets/og.jpg`（无字，1200×630）。
+- 要换无字宣传动图：直接覆盖 `assets/promo.gif`（960×504，20fps 循环）。
+- 要换界面实拍预览图：直接覆盖 `assets/preview.jpg`。
 - 如果 Fork 后域名或仓库名不同，只需修改 `index.html` 顶部注释标出的 `canonical` / `og:*` / `twitter:*` 几行和 `404.html` 里的链接。
 
 ## 目录结构
@@ -29,8 +30,9 @@
 .
 ├── index.html          # 单页主程序（浏览器直连 AIHOT 公开接口）
 ├── assets/
-│   ├── og.jpg          # 链接分享预览图（1200×630）
-│   ├── preview.jpg     # README 展示预览图
+│   ├── promo.gif       # 无字宣传循环动图（960×504）
+│   ├── og.jpg          # 无字链接分享预览图（1200×630）
+│   ├── preview.jpg     # 界面实拍预览图
 │   ├── favicon-64.png
 │   ├── apple-touch-icon.png
 │   ├── icon-192.png

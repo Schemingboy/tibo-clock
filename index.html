@@ -90,7 +90,7 @@
 :root[data-theme="dark"] .ico-rock .star { opacity: 1; transition-delay: 280ms; }
 </style>
 <script>
-(()=>{const r=document.documentElement;let t=null;try{t=localStorage.getItem("tibo-clock.theme");}catch{}if(t==="light"||t==="dark"){r.dataset.theme=t;r.dataset.themePref=t;}else{r.dataset.theme=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";r.dataset.themePref="auto";}r.dataset.scheme=r.dataset.theme;})();
+(()=>{const r=document.documentElement;let lg=null;try{lg=localStorage.getItem("tibo-clock.v1.lang");}catch{}if(lg!=="zh"&&lg!=="en"){const nav=(navigator.languages&&navigator.languages[0])||navigator.language||"zh";lg=/^zh\b/i.test(nav)?"zh":"en";}r.dataset.lang=lg;r.lang=lg==="en"?"en":"zh-CN";let t=null;try{t=localStorage.getItem("tibo-clock.theme");}catch{}if(t==="light"||t==="dark"){r.dataset.theme=t;r.dataset.themePref=t;}else{r.dataset.theme=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";r.dataset.themePref="auto";}r.dataset.scheme=r.dataset.theme;})();
 (() => {
   const $ = selector => document.querySelector(selector);
   /* ---------- 昼夜显影切换（海星石屋 + 宝丽来显影底座） ---------- */
@@ -127,7 +127,7 @@
     const dark = root.dataset.theme === "dark";
     const themeBtn = $("#theme-toggle");
     if (themeBtn) {
-      const lbl = dark ? "切换到白天" : "切换到夜间";
+      const en = root.dataset.lang === "en"; const lbl = en ? (dark ? "Switch to light mode" : "Switch to dark mode") : (dark ? "切换到白天" : "切换到夜间");
       themeBtn.setAttribute("aria-label", lbl);
       themeBtn.title = lbl;
     }
@@ -711,6 +711,7 @@ button:disabled{cursor:default}
   .comparison td span { display:block; }
   .comparison .range-break { display:none; }
   .comparison .range-break+span::before { content:"至 "; font-size:11px; font-weight:450; }
+  [data-lang="en"] .comparison .range-break+span::before { content:"to "; }
   .tc-row,.tc-row.is-final { grid-template-columns:58px minmax(0,1fr); border:0; padding:0; gap:8px; font-size:13px; margin:0; }
   .tc-k { font-size:13px; }
   .tc-v { text-align:right; }
@@ -770,16 +771,17 @@ button:disabled{cursor:default}
 .about-foot { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; font-size:12.5px; color:var(--soft); }
 .about-foot a { color:var(--muted); text-decoration:underline; text-underline-offset:3px; }
 .about-foot a:hover { color:var(--ink); }
-@media(max-width:480px) { .brand-mark { font-size:14px; gap:6px; } }
+@media(max-width:480px) { .brand-mark { font-size:14px; gap:6px; } #lang-btn { font-size:12px; font-weight:600; } }
 </style>
 </head>
 <body>
 <div class="shell">
   <header class="head-bar">
     <div class="head-left">
-      <span class="brand-mark"><img src="./assets/favicon-64.png" alt="" width="20" height="20"><span>Tibo 钟</span></span>
+      <span class="brand-mark"><img src="./assets/favicon-64.png" alt="" width="20" height="20"><span id="brand-name">Tibo 钟</span></span>
     </div>
     <div class="head-right">
+      <button class="pill-ctrl" id="lang-btn" type="button" aria-label="Switch language">EN</button>
       <a class="pill-ctrl" id="gh-link" href="https://github.com/Schemingboy/tibo-clock" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="查看源码"><svg viewBox="0 0 16 16" width="13.5" height="13.5" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
       <button class="pill-ctrl" id="sound-btn" type="button" aria-pressed="true" title="开关抽鞭与木鱼连击音效"></button>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到夜间" title="切换到夜间"><svg class="ico-rock" viewBox="0 0 24 24" aria-hidden="true"><path class="patrick" d="M10.5 13.6l1.05 2.15 2.35.34-1.7 1.65.4 1.76H8.4l.4-1.76-1.7-1.65 2.35-.34z"/><g class="lid"><path class="vane" d="M12 12.2V9.4M10 10.6h4"/><path class="rock" d="M5 19.5a7 7 0 0 1 14 0Z"/><path class="rock-hi" d="M8.5 14.4q1.4-.9 2.7-.5"/></g><path class="sand" d="M2.5 19.5h19"/><g class="rays"><path d="M6.2 16.9l-2.6-.5M7.5 14.6l-2.1-1.5"/></g><path class="star" d="M6.2 3.2l.85 1.95 2.1.22-1.58 1.38.48 2.05-1.85-1.1-1.85 1.1.48-2.05-1.58-1.38 2.1-.22z"/></svg></button>
@@ -793,7 +795,7 @@ button:disabled{cursor:default}
   <main id="stage"></main><script type="application/json" id="preload">{}</script>
 </div>
 <dialog class="about-dialog" id="about-dialog" aria-labelledby="about-title">
-  <div class="about-body">
+  <div class="about-body" id="about-body">
     <div class="about-head">
       <h2 id="about-title">关于 Tibo 钟</h2>
       <button class="about-close" type="button" id="about-close" aria-label="关闭">×</button>
@@ -828,6 +830,207 @@ const SOUND_IC_OFF = '<svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="
 const labels   = { codex:'Codex', antigravity:'Antigravity', claude:'Claude', minimax:'MiniMax', 'grok-bot':'Grok Bot' };
 
 const DAY = 864e5;
+
+let lang = document.documentElement.dataset.lang === 'en' ? 'en' : 'zh';
+const I18N = {
+  zh: {
+    brand: 'Tibo 钟',
+    title: 'Tibo 钟 · Codex 额度什么时候重置',
+    desc: '别再猜 Tibo 说的「明天」是几点了。把 Codex 重置预告钉在 12 小时表盘上，自动换算到你的时区；顺带看 Antigravity、Claude、MiniMax、Grok Bot。',
+    langSwitch: 'EN',
+    langAria: 'Switch to English',
+    langTitle: 'Switch to English',
+    ghAria: 'GitHub 仓库',
+    ghTitle: '查看源码',
+    soundOn: '音效',
+    soundOff: '静音',
+    soundTitle: '开关抽鞭与木鱼连击音效',
+    soundDisable: '关闭音效',
+    soundEnable: '打开音效',
+    themeLight: '切换到白天',
+    themeDark: '切换到夜间',
+    tzBtn: c => `${c}时间 ▾`,
+    zones: {
+      'Asia/Shanghai': '北京', 'America/Los_Angeles': '洛杉矶',
+      'America/New_York': '纽约', 'Europe/London': '伦敦',
+      'Asia/Tokyo': '东京', 'UTC': 'UTC', local: '本地',
+    },
+    zoneLong: { 'America/Los_Angeles': '洛杉矶', 'America/New_York': '纽约' },
+    words: {
+      news: '有消息', expiry: '卡已到期', pending: '待确认', planCard: '发卡预告',
+      plan: '有预告', creditDone: '已发卡', creditProg: '发卡中', credit: '重置卡',
+      receipt: '监测到账', receiptSeen: '有到账记录', confirm: '已确认',
+      mostly: '大部分完成', progress: '已启动',
+    },
+    captions: {
+      posted: '发帖', expires: '到期', deadline: '预告截止', approx: '大约时间',
+      window: '预告时间', planPost: '预告帖', observed: '到账时间', verified: '核实时间',
+      related: '相关帖', confirmPost: '确认帖', progressPost: '进展帖',
+    },
+    issues: {
+      cached: '缓存', rate: '限流', sync: '同步中', offline: '连接失败',
+      loading: '读取中', monitor: '监测异常',
+    },
+    approxPrefix: '约 ',
+    allDay: ' 全天',
+    today: '今天',
+    yesterday: '昨天',
+    tomorrow: '明天',
+    before: s => s + ' 前',
+    tbd: '时间待定',
+    forecast: '预告',
+    quiet: '近期暂无消息',
+    checking: '正在获取消息',
+    checked: t => '已检查 · ' + t,
+    cachedFail: t => '缓存 · ' + t + ' · 更新未完成',
+    cachedShort: '缓存',
+    cachedAt: (prod, prob, t) => `${prod} ${prob}${t ? ' · 缓存 ' + t : ''}`,
+    expiresShort: d => d + ' 到期',
+    lastReset: t => '上次 ' + t,
+    hintConfirm: '官方确认时间',
+    hintObserved: '监测账户最近观察到的到账时间',
+    weekAria: 'Codex 近期记录',
+    whipLeft: '左侧挥鞭',
+    whipRight: '右侧挥鞭',
+    censerAria: n => '点香炉求重置，当前 ' + n,
+    censerFail: '当前浏览器未能保存计数',
+    tblZone: '时区',
+    tblPosted: '发帖',
+    postedAt: (city, full) => `${city} ${full} 发帖`,
+    postN: (i, n) => `原帖 ${i}/${n} ›`,
+    copy: '复制',
+    copied: '已复制',
+    copyFail: '复制失败',
+    viewX: 'X 原帖 ↗',
+    noText: '暂无原文',
+    scope: '适用范围',
+    observedOnly: '仅限监测账户',
+    markerAria: (city, full) => `Tibo 发帖 · ${city} ${full}`,
+    markerDate: d => `${d} 发帖`,
+    dialView: '查看本次记录',
+    dialEmpty: '暂无记录',
+    dialAriaPlan: (city, hm, ev, title) => `${city} ${hm}，预告 ${ev}，${title}`,
+    dialAriaPlain: (city, hm, title) => `${city} ${hm}，${title}`,
+    dataLink: '数据：AIHOT 公开接口',
+    aboutBtn: '关于',
+    aboutHtml: `
+      <div class="about-head">
+        <h2 id="about-title">关于 Tibo 钟</h2>
+        <button class="about-close" type="button" id="about-close" aria-label="关闭">×</button>
+      </div>
+      <div class="about-list">
+        <p><strong>怎么看：</strong>表盘外圈的小头像标出原帖发帖时刻，与时针共用 12 小时刻度；点表盘或下方时间看原文、翻译与时区对照。两侧插画可点按切换挥鞭，右下角铜香炉可上香（计数仅存本机）。</p>
+        <p><strong>非官方声明：</strong>个人非商业开源小工具，与 OpenAI、Anthropic、Google、MiniMax、xAI 或 AIHOT 均无隶属、合作或背书关系。</p>
+        <p><strong>头像说明：</strong>Tibo 头像取自其公开 X 主页，仅作识别与梗图表达；如权利人提出异议，联系作者即可替换或移除。</p>
+        <p><strong>数据与隐私：</strong>纯前端直连 <a href="https://aihot.news/" target="_blank" rel="noopener noreferrer">AIHOT</a> 公开接口（不带 cookie 和 Referer），无后端与统计脚本。如需用于商业或公开镜像，请先查阅 <a href="https://aihot.news/terms" target="_blank" rel="noopener noreferrer">AIHOT 使用规则</a>。时区、昼夜、语言与香炉计数仅保存在你的 <code>localStorage</code>。</p>
+      </div>
+      <div class="about-foot">
+        <span>MIT License</span>
+        <a href="https://github.com/Schemingboy/tibo-clock" target="_blank" rel="noopener noreferrer">github.com/Schemingboy/tibo-clock</a>
+      </div>`,
+  },
+  en: {
+    brand: 'Tibo Clock',
+    title: 'Tibo Clock · When does Codex reset next?',
+    desc: 'Stop guessing what "tomorrow" means in PST. Pin Tibo’s Codex reset callouts onto a 12-hour dial in your own time zone, alongside Antigravity, Claude, MiniMax, and Grok Bot.',
+    langSwitch: '中',
+    langAria: '切换到中文',
+    langTitle: '切换到中文',
+    ghAria: 'GitHub repository',
+    ghTitle: 'View source on GitHub',
+    soundOn: 'Sound',
+    soundOff: 'Muted',
+    soundTitle: 'Toggle whip & woodblock sound effects',
+    soundDisable: 'Mute sounds',
+    soundEnable: 'Unmute sounds',
+    themeLight: 'Switch to light mode',
+    themeDark: 'Switch to dark mode',
+    tzBtn: c => `${c} ▾`,
+    zones: {
+      'Asia/Shanghai': 'Beijing', 'America/Los_Angeles': 'LA',
+      'America/New_York': 'NYC', 'Europe/London': 'London',
+      'Asia/Tokyo': 'Tokyo', 'UTC': 'UTC', local: 'Local',
+    },
+    zoneLong: { 'America/Los_Angeles': 'Los Angeles', 'America/New_York': 'New York' },
+    words: {
+      news: 'Update', expiry: 'Expired', pending: 'Unconfirmed', planCard: 'Credit soon',
+      plan: 'Heads up', creditDone: 'Credit sent', creditProg: 'Sending credit', credit: 'Reset credit',
+      receipt: 'Reset spotted', receiptSeen: 'Reset logged', confirm: 'Confirmed',
+      mostly: 'Mostly done', progress: 'Rolling out',
+    },
+    captions: {
+      posted: 'Posted', expires: 'Expires', deadline: 'Deadline', approx: 'Approx.',
+      window: 'Window', planPost: 'Posted', observed: 'Spotted', verified: 'Verified',
+      related: 'Related', confirmPost: 'Confirmed', progressPost: 'Update',
+    },
+    issues: {
+      cached: 'cached', rate: 'rate limited', sync: 'syncing', offline: 'offline',
+      loading: 'loading', monitor: 'monitor issue',
+    },
+    approxPrefix: '~',
+    allDay: ' all day',
+    today: 'Today',
+    yesterday: 'Yesterday',
+    tomorrow: 'Tomorrow',
+    before: s => 'by ' + s,
+    tbd: 'Time TBD',
+    forecast: 'Heads up',
+    quiet: 'Quiet lately',
+    checking: 'Checking…',
+    checked: t => 'Checked · ' + t,
+    cachedFail: t => 'Cached · ' + t + ' · refresh failed',
+    cachedShort: 'cached',
+    cachedAt: (prod, prob, t) => `${prod} ${prob}${t ? ' · cached ' + t : ''}`,
+    expiresShort: d => 'Exp. ' + d,
+    lastReset: t => 'Last ' + t,
+    hintConfirm: 'Officially confirmed time',
+    hintObserved: 'Last reset spotted on our monitored account',
+    weekAria: 'Recent Codex resets',
+    whipLeft: 'Whip Codex',
+    whipRight: 'Codex whips back',
+    censerAria: n => `Light incense for a reset (count: ${n})`,
+    censerFail: 'Your browser could not save the count',
+    tblZone: 'Time zone',
+    tblPosted: 'Posted',
+    postedAt: (city, full) => `${city} ${full}`,
+    postN: (i, n) => `Post ${i}/${n} ›`,
+    copy: 'Copy',
+    copied: 'Copied',
+    copyFail: 'Copy failed',
+    viewX: 'View on X ↗',
+    noText: 'No post text available',
+    scope: 'Scope',
+    observedOnly: 'Observed account only',
+    markerAria: (city, full) => `Tibo posted · ${city} ${full}`,
+    markerDate: d => d,
+    dialView: 'Inspect this entry',
+    dialEmpty: 'No entries yet',
+    dialAriaPlan: (city, hm, ev, title) => `${city} ${hm}, heads up ${ev}, ${title}`,
+    dialAriaPlain: (city, hm, title) => `${city} ${hm}, ${title}`,
+    dataLink: 'Data: AIHOT public API',
+    aboutBtn: 'About',
+    aboutHtml: `
+      <div class="about-head">
+        <h2 id="about-title">About Tibo Clock</h2>
+        <button class="about-close" type="button" id="about-close" aria-label="Close">×</button>
+      </div>
+      <div class="about-list">
+        <p><strong>How it works:</strong> The avatar outside the dial marks when the original post went live on the same 12-hour ring as the clock hands. Click the dial or any timestamp to read the post and compare time zones. Click either illustration to switch who holds the whip, and tap the bronze censer to burn incense (stored locally).</p>
+        <p><strong>Unofficial:</strong> An independent, non-commercial open-source toy. Not affiliated with, endorsed by, or sponsored by OpenAI, Anthropic, Google, MiniMax, xAI, or AIHOT.</p>
+        <p><strong>Avatar:</strong> Tibo’s portrait comes from his public X profile and is used purely for recognition and humor. If Tibo asks for it to be removed or replaced, reach out and we’ll swap it right away.</p>
+        <p><strong>Data &amp; privacy:</strong> Purely client-side — fetches the public <a href="https://aihot.news/" target="_blank" rel="noopener noreferrer">AIHOT</a> API directly with no cookies, referrer, backend, or analytics. Commercial or mirroring use requires permission under <a href="https://aihot.news/terms" target="_blank" rel="noopener noreferrer">AIHOT’s terms</a>. Your time zone, theme, language, and incense count stay in your browser’s <code>localStorage</code>.</p>
+      </div>
+      <div class="about-foot">
+        <span>MIT License</span>
+        <a href="https://github.com/Schemingboy/tibo-clock" target="_blank" rel="noopener noreferrer">github.com/Schemingboy/tibo-clock</a>
+      </div>`,
+  },
+};
+const T = () => I18N[lang];
+const wordOf = e => (e && T().words[e.wk]) || '';
+const capOf = e => (e && T().captions[e.ck]) || '';
+const issueOf = code => (code && T().issues[code]) || '';
+
 const PT  = 'America/Los_Angeles';
 const ZONES = [
   ['Asia/Shanghai', '北京'],
@@ -861,7 +1064,7 @@ for(const p of products){
   const cached=readLocal(p,null);
   const seed=initial[p];
   feeds[p]=validSnapshot(cached?.body)?cached:{};
-  if(validSnapshot(seed)&&(!feeds[p].body||Date.parse(seed.checkedAt)>Date.parse(feeds[p].body.checkedAt)))feeds[p]={body:seed,ok:Date.parse(seed.checkedAt),problem:"缓存"};
+  if(validSnapshot(seed)&&(!feeds[p].body||Date.parse(seed.checkedAt)>Date.parse(feeds[p].body.checkedAt)))feeds[p]={body:seed,ok:Date.parse(seed.checkedAt),problem:'cached'};
 }
 async function requestFeed(p,part,tag){
   const controller=new AbortController();
@@ -903,7 +1106,7 @@ async function syncProduct(p){
     f.statusTag=status?.etag;
     f.ok=Date.now();f.problem='';
   }catch(error){
-    f.problem=error.message==='429'?'限流':error.message==='快照尚未同步'?'同步中':'连接失败';
+    f.problem=error.message==='429'?'rate':error.message==='快照尚未同步'?'sync':'offline';
     wait=Math.max(wait,error.retry||0);
   }
   f.next=Date.now()+wait;
@@ -918,13 +1121,14 @@ async function poll(){
     refresh();
   }finally{checking=false}
 }
-function problem(p){
+function problemCode(p){
   const f=feeds[p];
-  if(f.problem)return f.body?'缓存':f.problem;
-  if(!f.body)return '读取中';
-  if(f.body.outage||f.body.monitor?.status&&f.body.monitor.status!=='healthy')return '监测异常';
-  return Date.now()-f.ok>interval*2?'缓存':'';
+  if(f.problem)return f.body?'cached':f.problem;
+  if(!f.body)return 'loading';
+  if(f.body.outage||f.body.monitor?.status&&f.body.monitor.status!=='healthy')return 'monitor';
+  return Date.now()-f.ok>interval*2?'cached':'';
 }
+const problem = p => issueOf(problemCode(p));
 function linkFor(url){
   try{
     const u=new URL(url);
@@ -942,38 +1146,38 @@ function normalize(p,e,now){
   const confirmed=Date.parse(e.confirmedAt), verified=Date.parse(receipt?.verifiedAt);
   const at=posted||created;
   const phase=info.phase;
-  let kind='news',word='有消息',caption='发帖',time=at,until=0;
+  let kind='news',wk='news',ck='posted',time=at,until=0;
   if(card&&(info.redeemExpired||deadline<=now)){
-    kind='expiry';word='卡已到期';caption=deadline?'到期':'发帖';time=deadline||at;
+    kind='expiry';wk='expiry';ck=deadline?'expires':'posted';time=deadline||at;
   }else if(phase==='announced'||(!phase&&e.status==='announced')){
     const past=info.expired||(through||from)<=now;
     kind=past?'pending':'plan';
-    word=past?'待确认':card?'发卡预告':'有预告';
+    wk=past?'pending':card?'planCard':'plan';
     if(from||through){
-      caption=e.schedule.precision==='deadline'?'预告截止':e.schedule.precision==='approximate'?'大约时间':'预告时间';
-      time=caption==='预告截止'?through||from:from||through;until=through>time?through:0;
-    }else caption='预告帖';
+      ck=e.schedule.precision==='deadline'?'deadline':e.schedule.precision==='approximate'?'approx':'window';
+      time=ck==='deadline'?through||from:from||through;until=through>time?through:0;
+    }else ck='planPost';
   }else if(card){
-    word=phase==='completed'||phase==='received'?'已发卡':phase==='in_progress'?'发卡中':'重置卡';
+    wk=phase==='completed'||phase==='received'?'creditDone':phase==='in_progress'?'creditProg':'credit';
     kind='credit';
-    if(deadline){time=deadline;caption='到期'}
+    if(deadline){time=deadline;ck='expires'}
   }else if(observed||phase==='received'){
-    kind='receipt';word='监测到账';
-    if(observed){caption='到账时间';time=observed;until=Date.parse(receipt?.observed?.through)||0}
-    else if(verified){caption='核实时间';time=verified}
-    else {word='有到账记录';caption='相关帖'}
+    kind='receipt';wk='receipt';
+    if(observed){ck='observed';time=observed;until=Date.parse(receipt?.observed?.through)||0}
+    else if(verified){ck='verified';time=verified}
+    else {wk='receiptSeen';ck='related'}
   }else if(phase==='completed'){
-    kind='confirm';word='已确认';time=confirmed||at;caption=confirmed?'确认帖':'相关帖';
+    kind='confirm';wk='confirm';time=confirmed||at;ck=confirmed?'confirmPost':'related';
   }else if(phase==='in_progress'||phase==='mostly'){
-    word=phase==='mostly'?'大部分完成':'已启动';
-    time=Date.parse(info.startedAt)||Date.parse(info.reportedAt)||at;caption='进展帖';
-  }else if(phase==='unverified')word='待确认';
+    wk=phase==='mostly'?'mostly':'progress';
+    time=Date.parse(info.startedAt)||Date.parse(info.reportedAt)||at;ck='progressPost';
+  }else if(phase==='unverified')wk='pending';
   if(!Number.isFinite(time))return null;
   // updatedAt 包含历史勘误，不能据此判断是哪天重置的。
   const stampMs=Math.max(at||0,observed||0,confirmed||0,created||0);
   const sortMs=Math.max(stampMs,kind==='expiry'&&deadline<=now?deadline:0);
   const resetAt=kind==='receipt'?observed:kind==='confirm'?(confirmed||at):0;
-  return {resetAt,id:p+':'+e.id,p,kind,word,caption,time,until,posts,info,at,sortMs,
+  return {resetAt,id:p+':'+e.id,p,kind,wk,ck,time,until,posts,info,at,sortMs,
     dayMs:kind==='expiry'?time:observed||confirmed||at||time,active:kind==='plan'||kind==='credit'&&deadline>now};
 }
 // 头像只提示近一天有凭据的新消息，历史记录、手动卡和预告不能触发。
@@ -1020,19 +1224,19 @@ function selected(){
 function range(e,z=curZone()){
   if(!e)return '';
   const a=stamp(e.time,z);
-  if(!e.until||e.until<=e.time)return (e.caption==='大约时间'?'约 ':'')+a.full;
+  if(!e.until||e.until<=e.time)return (e.ck==='approx'?T().approxPrefix:'')+a.full;
   const b=stamp(e.until,z);
-  if(a.time==='00:00'&&b.time==='00:00'&&b.offset-a.offset===DAY)return a.date+' 全天';
+  if(a.time==='00:00'&&b.time==='00:00'&&b.offset-a.offset===DAY)return a.date+T().allDay;
   if(a.full===b.full)return a.full;
   return a.full+' – '+(a.offset===b.offset?b.time:b.full);
 }
 function shortTime(ms,z=curZone()){
   const a=stamp(ms,z),delta=(a.offset-stamp(Date.now(),z).offset)/DAY;
-  const day=({'0':'今天','-1':'昨天','1':'明天'})[delta]||a.date;
+  const day=({'0':T().today,'-1':T().yesterday,'1':T().tomorrow})[delta]||a.date;
   return day+' '+a.time;
 }
 function eventTime(e){
-  if(e.caption==='预告截止')return range(e)+' 前';
+  if(e.ck==='deadline')return T().before(range(e));
   if(e.until>e.time)return range(e);
   return shortTime(e.time);
 }
@@ -1053,7 +1257,8 @@ const st = {
 
 const esc = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const curZone = (i = st.zi) => ZONES[i][0];
-const cityOf  = z => ZONES.find(([k]) => k === z)?.[1] || '本地';
+const cityOf  = z => T().zones[z] || T().zones.local;
+const zoneLabel = z => T().zoneLong[z] || cityOf(z);
 const fmtCache = {}, secCache = {};
 
 function stamp(ms, z = curZone()) {
@@ -1619,7 +1824,7 @@ function paint(c,before,t,ms,active=true,power=0){
   }
 }
 function panel(which,selected){
-  const label=which==='before'?'左侧挥鞭':'右侧挥鞭';
+  const label=which==='before'?T().whipLeft:T().whipRight;
   return '<button type="button" class="duet" aria-label="'+label+'" aria-pressed="'+selected+'" data-panel="'+which+'"><canvas width="960" height="630" aria-hidden="true"></canvas></button>';
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1698,7 +1903,7 @@ function censerHTML() {
   const smoking = st.sticks >= 1 ? 'smoking' : '';
   const heatScale = (0.72 + st.heat * 0.48).toFixed(2);
   return `
-    <button class="censer-obj ${smoking}" data-censer type="button" aria-label="点香炉求重置，当前 ${st.prayCount}" style="--heat:${st.heat.toFixed(2)};--heat-scale:${heatScale}">
+    <button class="censer-obj ${smoking}" data-censer type="button" aria-label="${esc(T().censerAria(st.prayCount))}" style="--heat:${st.heat.toFixed(2)};--heat-scale:${heatScale}">
       <span class="censer-aura" aria-hidden="true"></span>
       <span class="c-fx" id="c-fx"></span>
       <svg class="censer-svg" viewBox="0 0 82 68" aria-hidden="true">
@@ -1738,8 +1943,8 @@ function pickAttrs(e){
 }
 function productHTML(p,minor=false){
   const e=heads[p],issue=problem(p);
-  const label=(e?.word||issue||'近期暂无消息')+(issue&&e?' · 缓存':'');
-  const time=e?(e.kind==='plan'&&e.caption!=='预告帖'?eventTime(e):e.kind==='credit'&&e.caption==='到期'?stamp(e.time).date+' 到期':stamp(e.time).date):'';
+  const label=(e?wordOf(e):issue||T().quiet)+(issue&&e?' · '+T().cachedShort:'');
+  const time=e?(e.kind==='plan'&&e.ck!=='planPost'?eventTime(e):e.kind==='credit'&&e.ck==='expires'?T().expiresShort(stamp(e.time).date):stamp(e.time).date):'';
   return `<button class="${minor?'minor-btn':'stadium'}${time.length>10?' long-time':''}" ${pickAttrs(e)} type="button">
     ${logoSvg(p)}<b>${labels[p]}</b><span class="state ${issue?'issue':e?.kind||''}">${label}</span>
     ${time?`<small>${time}</small>`:''}</button>`;
@@ -1751,7 +1956,7 @@ function planTimes(e,shown,zones){
     return `<tr class="${z===curZone()?'local-time':''}"><th scope="row">${cityOf(z)}</th>
       <td>${post.date} <time>${post.time}</time></td><td>${times}</td></tr>`;
   }).join('');
-  return `<table class="comparison"><thead><tr><th>时区</th><th>发帖</th><th>${e.caption}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="comparison"><thead><tr><th>${T().tblZone}</th><th>${T().tblPosted}</th><th>${capOf(e)}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function sourceRow(e){
   const posts=e.posts;
@@ -1762,8 +1967,10 @@ function sourceRow(e){
   const cn=post?.fullText||post?.text||'';
   const shown=post?Date.parse(post.publishedAt):e.at;
   const zones=[...new Set([curZone(),PT,'Asia/Shanghai'])];
-  const compare=e.kind==='plan'&&e.caption!=='预告帖'&&post;
-  const scope=[e.info.audienceZh,e.info.productsZh,e.info.exceptionsZh].filter(Boolean).map(esc).join(' · ');
+  const compare=e.kind==='plan'&&e.ck!=='planPost'&&post;
+  const scope=(lang==='en'
+    ?[e.info.scopeLabel||e.info.audienceZh,e.info.productsZh].filter(Boolean)
+    :[e.info.audienceZh,e.info.productsZh,e.info.exceptionsZh].filter(Boolean)).map(esc).join(' · ');
   const group=dayGroups.find(g=>g.includes(e))||[];
   const related=e.p==='codex'?group:data.filter(x=>x.p===e.p&&(x===e||x.active||x.sortMs>=Date.now()-7*DAY));
   return `<section class="x-strip">
@@ -1771,25 +1978,25 @@ function sourceRow(e){
       ${person==='Tibo'?`<img class="x-av" src="${TIBO_AVATAR}" alt="">`:`<span class="x-av">${esc(post?.author?.[0]||'·')}</span>`}
       <div class="x-body">
         <div class="x-meta"><span class="byline"><b>${esc(person)}</b> ${labels[e.p]}
-          <span class="tag state ${e.kind}">${e.word}</span>
-          ${post?`<span class="posted-at">${cityOf(curZone())} ${stamp(shown).full} 发帖</span>`:''}</span>
+          <span class="tag state ${e.kind}">${wordOf(e)}</span>
+          ${post?`<span class="posted-at">${T().postedAt(cityOf(curZone()),stamp(shown).full)}</span>`:''}</span>
           <div class="x-acts">
-            ${posts.length>1?`<button class="x-act" data-next type="button">原帖 ${st.post+1}/${posts.length} ›</button>`:''}
-            <button class="x-act" data-copy type="button">复制</button>
-            ${url?`<a class="x-act" href="${esc(url)}" target="_blank" rel="noopener noreferrer">X 原帖 ↗</a>`:''}
+            ${posts.length>1?`<button class="x-act" data-next type="button">${T().postN(st.post+1,posts.length)}</button>`:''}
+            <button class="x-act" data-copy type="button">${T().copy}</button>
+            ${url?`<a class="x-act" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${T().viewX}</a>`:''}
           </div>
         </div>
-        ${related.length>1?`<div class="related">${related.map(x=>`<button type="button" ${pickAttrs(x)}>${stamp(x.dayMs).full} ${x.word}</button>`).join('')}</div>`:''}
-        <p class="x-quote" dir="auto">${esc(orig||cn||'暂无原文')}</p>
-        ${cn&&orig&&cn!==orig?`<p class="x-cn">${esc(cn)}</p>`:''}
-        ${scope?`<details><summary>适用范围</summary>${scope}</details>`:''}
+        ${related.length>1?`<div class="related">${related.map(x=>`<button type="button" ${pickAttrs(x)}>${stamp(x.dayMs).full} ${wordOf(x)}</button>`).join('')}</div>`:''}
+        <p class="x-quote" dir="auto">${esc(lang==='en'?(orig||cn||T().noText):(orig||cn||T().noText))}</p>
+        ${lang==='zh'&&cn&&orig&&cn!==orig?`<p class="x-cn">${esc(cn)}</p>`:''}
+        ${scope?`<details><summary>${T().scope}</summary>${scope}</details>`:''}
       </div>
     </div>
     <div class="time-chain">${compare?planTimes(e,shown,zones):`
-      ${zones.slice(1).map(z=>`<div class="tc-row"><span class="tc-k">${cityOf(z)}</span><span class="tc-v">${range(e,z)} · ${e.caption}</span></div>`).join('')}
+      ${zones.slice(1).map(z=>`<div class="tc-row"><span class="tc-k">${cityOf(z)}</span><span class="tc-v">${range(e,z)} · ${capOf(e)}</span></div>`).join('')}
       <div class="tc-row is-final"><span class="tc-k">${cityOf(curZone())}</span>
-        <span class="tc-v"><strong class="state ${e.kind}">${range(e)} · ${e.caption}</strong>
-        ${e.kind==='receipt'?'<small class="tc-note">仅限监测账户</small>':''}</span>
+        <span class="tc-v"><strong class="state ${e.kind}">${range(e)} · ${capOf(e)}</strong>
+        ${e.kind==='receipt'?`<small class="tc-note">${T().observedOnly}</small>`:''}</span>
       </div>`}
     </div>
   </section>`;
@@ -1797,13 +2004,13 @@ function sourceRow(e){
 function bottomContextHTML(){
   const e=selected();
   const ok=products.map(p=>feeds[p].ok).filter(Boolean);
-  const trouble=products.filter(p=>problem(p)&&problem(p)!=='读取中');
-  const status=trouble.length===products.length&&ok.length===products.length?'缓存 · '+shortTime(Math.min(...ok))+' · 更新未完成':trouble.length?trouble.map(p=>labels[p]+' '+problem(p)+(feeds[p].body?' · 缓存 '+stamp(feeds[p].ok).full:'')).join(' / '):
-    ok.length?'已检查 · '+shortTime(Math.min(...ok)):'正在获取消息';
+  const trouble=products.filter(p=>{const c=problemCode(p);return c&&c!=='loading';});
+  const status=trouble.length===products.length&&ok.length===products.length?T().cachedFail(shortTime(Math.min(...ok))):trouble.length?trouble.map(p=>T().cachedAt(labels[p],problem(p),feeds[p].body?stamp(feeds[p].ok).full:'')).join(' / '):
+    ok.length?T().checked(shortTime(Math.min(...ok))):T().checking;
   return `${e?sourceRow(e):''}<footer class="foot-line">
       <div class="minor-links">${productHTML('minimax',true)}${productHTML('grok-bot',true)}</div>
       <span role="status" class="${trouble.length?'issue':''}">${esc(status)}</span>
-      <span class="foot-meta"><a class="src-link" href="https://aihot.news/" target="_blank" rel="noopener noreferrer">数据：AIHOT 公开接口</a><span aria-hidden="true"> · </span><button class="src-link" type="button" id="about-btn">关于</button></span>
+      <span class="foot-meta"><a class="src-link" href="https://aihot.news/" target="_blank" rel="noopener noreferrer">${T().dataLink}</a><span aria-hidden="true"> · </span><button class="src-link" type="button" id="about-btn">${T().aboutBtn}</button></span>
     </footer>`;
 }
 function dayButtons(rec){
@@ -1824,10 +2031,10 @@ function postMarker(plan){
   const angle=hourAngle(d.h+Number(d.min)/60)*Math.PI/180;
   const x=Math.sin(angle),y=-Math.cos(angle),r=158/356*100;
   const side=Math.abs(x)>.67?(y<-.01?'above':'below'):(x<0?'left':'right');
-  const label=`Tibo 发帖 · ${cityOf(curZone())} ${d.full}`;
+  const label=T().markerAria(cityOf(curZone()),d.full);
   return `<button type="button" class="post-marker ${side}" ${pickAttrs(plan)} data-post="${plan.posts.indexOf(post)}"
     style="left:${50+r*x}%;top:${50+r*y}%;--out:${x<0?-12:12}px" aria-label="${label}">
-    <img src="${TIBO_AVATAR}" alt=""><span><small>${d.date} 发帖</small><b>${d.time}</b></span></button>`;
+    <img src="${TIBO_AVATAR}" alt=""><span><small>${T().markerDate(d.date)}</small><b>${d.time}</b></span></button>`;
 }
 function clockFace(arrival,plan){
   const portrait=arrival||(heads.codex?.kind==='plan'&&announcementPost(heads.codex));
@@ -1843,7 +2050,7 @@ function clockFace(arrival,plan){
     const r=i*Math.PI/6;
     return `<text x="${140+86*Math.sin(r)}" y="${140-86*Math.cos(r)}" text-anchor="middle" dominant-baseline="central" font-size="${i%3?15:19}" font-weight="${i%3?530:710}" fill="var(--ink)">${i||12}</text>`;
   }).join('');
-  return `<button type="button" ${pickAttrs(heads.codex)} class="dial-core${portrait?' has-portrait':''}" title="${heads.codex?'查看本次记录':'暂无记录'}">
+  return `<button type="button" ${pickAttrs(heads.codex)} class="dial-core${portrait?' has-portrait':''}" title="${heads.codex?T().dialView:T().dialEmpty}">
     <svg class="dial-svg" viewBox="${plan?'-38 -38 356 356':'0 0 280 280'}" aria-hidden="true">
       <circle cx="140" cy="140" r="126" fill="var(--face)" stroke="var(--bead)" stroke-width="1.5"/>
       ${center}${ticks}${numbers}
@@ -1857,11 +2064,11 @@ function clockFace(arrival,plan){
 }
 function announcement(head,arrival){
   const issue=problem('codex');
-  if(!head)return `<span class="issue">${issue||'近期暂无消息'}</span>`;
+  if(!head)return `<span class="issue">${issue||T().quiet}</span>`;
   const plan=head.kind==='plan';
   if(head.resetAt&&!arrival&&!issue)return '';
-  const label=plan?'预告':head.word;
-  const when=head.caption==='预告帖'?'时间待定':head.caption==='预告截止'?range(head)+' 前':range(head);
+  const label=plan?T().forecast:wordOf(head);
+  const when=head.ck==='planPost'?T().tbd:head.ck==='deadline'?T().before(range(head)):range(head);
   const hint=issue?' · '+issue:'';
   return `<button type="button" ${pickAttrs(head)} class="event-time ${arrival?'arrived':''}">
     <b>${label}${hint}</b><span>${when}</span>
@@ -1869,8 +2076,8 @@ function announcement(head,arrival){
 }
 function previousHTML(e){
   if(!e)return '';
-  const hint=e.kind==='confirm'?'官方确认时间':'监测账户最近观察到的到账时间';
-  return `<button type="button" class="previous" ${pickAttrs(e)} title="${hint}"><i></i>上次 ${stamp(e.time).full}</button>`;
+  const hint=e.kind==='confirm'?T().hintConfirm:T().hintObserved;
+  return `<button type="button" class="previous" ${pickAttrs(e)} title="${hint}"><i></i>${T().lastReset(stamp(e.time).full)}</button>`;
 }
 function renderDial() {
   const head=heads.codex;
@@ -1891,7 +2098,7 @@ function renderDial() {
       <div class="sub-hero-band">
         <div class="sub-spacer" aria-hidden="true"></div>
         <div class="sub-center">
-          <div class="week-strip" aria-label="Codex 近期记录">${dayButtons(rec)}${previousHTML(rec)}</div>
+          <div class="week-strip" aria-label="${T().weekAria}">${dayButtons(rec)}${previousHTML(rec)}</div>
           <div class="tier2-pills">${productHTML('antigravity')}${productHTML('claude')}</div>
         </div>
         <div class="censer-pocket">${censerHTML()}</div>
@@ -1909,17 +2116,18 @@ let heatCoolTimer = null;
 
 function renderSoundBtn() {
   soundBtn.setAttribute('aria-pressed', String(st.soundOn));
-  soundBtn.setAttribute('aria-label',st.soundOn?'关闭音效':'打开音效');
+  soundBtn.setAttribute('aria-label',st.soundOn?T().soundDisable:T().soundEnable);
+  soundBtn.title = T().soundTitle;
   soundBtn.classList.toggle('is-muted', !st.soundOn);
-  soundBtn.innerHTML = st.soundOn ? `${SOUND_IC_ON}<span>音效</span>` : `${SOUND_IC_OFF}<span>静音</span>`;
+  soundBtn.innerHTML = st.soundOn ? `${SOUND_IC_ON}<span>${T().soundOn}</span>` : `${SOUND_IC_OFF}<span>${T().soundOff}</span>`;
 }
-function renderTzBtn() { tzBtn.textContent = `${cityOf(curZone())}时间 ▾`; }
+function renderTzBtn() { tzBtn.textContent = T().tzBtn(cityOf(curZone())); }
 function toggleTzMenu(open) {
   tzBtn.setAttribute('aria-expanded', open);
   tzMenu.hidden = !open;
   if (open) {
-    tzMenu.innerHTML = ZONES.map(([id, label], i) =>
-      `<button class="tz-opt" data-zi="${i}" aria-pressed="${i === st.zi}"><span>${label}</span><small>${range(selected(), curZone(i))}</small></button>`
+    tzMenu.innerHTML = ZONES.map(([id], i) =>
+      `<button class="tz-opt" data-zi="${i}" aria-pressed="${i === st.zi}"><span>${zoneLabel(id)}</span><small>${range(selected(), curZone(i))}</small></button>`
     ).join('');
   }
 }
@@ -1931,7 +2139,7 @@ function tickClock() {
   rotate('#hour-hand',hourAngle(h));
   rotate('#minute-hand',h%1*360);
   rotate('#second-hand',Number(sec)*6);
-  clock.parentElement.setAttribute('aria-label',cityOf(curZone())+' '+hm+(heads.codex?.kind==='plan'?'，预告 '+eventTime(heads.codex):'')+'，'+clock.parentElement.title);
+  clock.parentElement.setAttribute('aria-label',heads.codex?.kind==='plan'?T().dialAriaPlan(cityOf(curZone()),hm,eventTime(heads.codex),clock.parentElement.title):T().dialAriaPlain(cityOf(curZone()),hm,clock.parentElement.title));
 }
 function draw() {
   cancelRelay();
@@ -1995,13 +2203,13 @@ function incenseBeat(censer){
 function fireCenserFeedback(censer) {
   const prevSticks = st.sticks;
   st.prayCount += 1;
-  if(!saveLocal('incense',st.prayCount))censer.title='当前浏览器未能保存计数';
+  if(!saveLocal('incense',st.prayCount))censer.title=T().censerFail;
   st.sticks = Math.min(3, st.sticks + 1);
   st.combo += 1;
   st.heat = Math.min(1, st.heat + 0.22);
 
   incenseBeat(censer);
-  censer.setAttribute('aria-label','点香炉求重置，当前 '+st.prayCount);
+  censer.setAttribute('aria-label',T().censerAria(st.prayCount));
 
   censer.style.setProperty('--heat', st.heat.toFixed(2));
   censer.style.setProperty('--heat-scale', (0.72 + st.heat * 0.48).toFixed(2));
@@ -2122,10 +2330,10 @@ document.addEventListener('click', async e => {
   const button=e.target.closest('[data-copy]');
   if(button){
     const link=linkFor(item.posts[st.post]?.url);
-    const message=[labels[item.p],item.word,item.caption,cityOf(curZone()),range(item),link].join(' ');
-    try{await navigator.clipboard.writeText(message);button.textContent='已复制'}
-    catch{button.textContent='复制失败'}
-    setTimeout(()=>button.textContent='复制',1400);
+    const message=[labels[item.p],wordOf(item),capOf(item),cityOf(curZone()),range(item),link].join(' ');
+    try{await navigator.clipboard.writeText(message);button.textContent=T().copied}
+    catch{button.textContent=T().copyFail}
+    setTimeout(()=>button.textContent=T().copy,1400);
   }
 });
 
@@ -2134,8 +2342,36 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') toggleTzMenu(false);
 });
 
-renderSoundBtn();
-renderTzBtn();
+
+const langBtn = document.getElementById('lang-btn');
+function applyLang(next, persist = false) {
+  lang = next === 'en' ? 'en' : 'zh';
+  document.documentElement.dataset.lang = lang;
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  document.title = T().title;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) metaDesc.setAttribute('content', T().desc);
+  document.getElementById('brand-name').textContent = T().brand;
+  const gh = document.getElementById('gh-link');
+  if (gh) { gh.setAttribute('aria-label', T().ghAria); gh.title = T().ghTitle; }
+  langBtn.textContent = T().langSwitch;
+  langBtn.setAttribute('aria-label', T().langAria);
+  langBtn.title = T().langTitle;
+  const tb = document.getElementById('theme-toggle');
+  if (tb) {
+    const lbl = document.documentElement.dataset.theme === 'dark' ? T().themeLight : T().themeDark;
+    tb.setAttribute('aria-label', lbl); tb.title = lbl;
+  }
+  const ab = document.getElementById('about-body');
+  if (ab) ab.innerHTML = T().aboutHtml;
+  renderSoundBtn();
+  renderTzBtn();
+  if (persist) saveLocal('lang', lang);
+  draw();
+}
+langBtn.onclick = () => applyLang(lang === 'en' ? 'zh' : 'en', true);
+applyLang(lang, false);
+
 refresh();
 poll();
 function resume(){
@@ -2145,7 +2381,7 @@ function resume(){
   poll();
 }
 document.addEventListener('visibilitychange',resume);
-window.addEventListener('online',()=>{for(const f of Object.values(feeds))if(!f.ok&&f.problem==='连接失败')f.next=0;resume()});
+window.addEventListener('online',()=>{for(const f of Object.values(feeds))if(!f.ok&&(f.problem==='offline'||f.problem==='连接失败'))f.next=0;resume()});
 window.addEventListener('storage',e=>{
   if(e.key==='tibo-clock.v1.incense'){
     st.prayCount=readLocal('incense',st.prayCount);
