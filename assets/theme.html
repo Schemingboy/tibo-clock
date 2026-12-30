@@ -1,0 +1,166 @@
+<!-- 昼夜主题：首帧和切换动画共用同一套颜色。落地页与工具页各内嵌一份，存储键相同所以设置互通。 -->
+<style>
+/* 注册颜色变量供昼夜「显影底座」（WAAPI）逐帧插值 */
+@property --bg      { syntax: '<color>'; inherits: true; initial-value: #f1f2f4; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --ink     { syntax: '<color>'; inherits: true; initial-value: #17191e; }
+@property --muted   { syntax: '<color>'; inherits: true; initial-value: #5a606b; }
+@property --line    { syntax: '<color>'; inherits: true; initial-value: #e4e6ea; }
+@property --fill    { syntax: '<color>'; inherits: true; initial-value: #f1f2f4; }
+@property --accent  { syntax: '<color>'; inherits: true; initial-value: #2b3a8c; }
+@property --mark    { syntax: '<color>'; inherits: true; initial-value: #e2e6f5; }
+
+:root {
+  /* 色彩与动效 */
+  --bg: #f1f2f4;
+  --surface: #ffffff;
+  --ink: #17191e;
+  --muted: #5a606b;
+  --line: #e4e6ea;
+  --fill: #f1f2f4;
+  --hover: color-mix(in srgb, var(--ink) 3.5%, transparent);
+  --surface-hover: color-mix(in srgb, var(--ink) 3.5%, var(--surface));
+  --accent: #2b3a8c;
+  --mark: #e2e6f5;
+  --star: #f5be3b;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+  color-scheme: light;
+
+}
+:root[data-theme="dark"] {
+  --bg: #111214;
+  --surface: #1c1e22;
+  --ink: #e8eaee;
+  --muted: #a3a9b4;
+  --line: #2d3036;
+  --fill: #282b31;
+  --hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  --surface-hover: color-mix(in srgb, var(--ink) 5%, var(--surface));
+  --accent: #a9b5ff;
+  --mark: #2b314a;
+}
+:root[data-scheme="dark"] { color-scheme: dark; }
+.theme-toggle:active { scale: 0.94; }
+/* 彩色海星石屋（派大星的家）：白天棕石掀盖、粉红海星探头迎光；夜里石盖合上、头顶亮起一颗孤星 */
+.ico-rock { width: 22px; height: 22px; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.ico-rock .lid { transform-origin: 19px 19.5px; transform: rotate(36deg); transition: transform 380ms cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+:root[data-theme="dark"] .ico-rock .lid { transform: rotate(0deg); }
+.ico-rock .rock { fill: #935a3b; stroke: #5e3722; stroke-width: 1.4; }
+.ico-rock .rock-hi { stroke: #be8665; stroke-width: 1.3; opacity: 0.75; }
+.ico-rock .vane { stroke: #c99636; stroke-width: 1.4; }
+.ico-rock .sand { stroke: #c9a66b; stroke-width: 1.6; }
+.ico-rock .patrick { fill: #f47c8e; stroke: #c85467; stroke-width: 0.9; transition: opacity 220ms ease-out; }
+.ico-rock .rays { stroke: #e6a230; stroke-width: 1.5; transition: opacity 200ms ease-out; }
+.ico-rock .star { opacity: 0; fill: var(--star); transition: opacity 220ms ease-out; }
+:root[data-theme="dark"] .ico-rock .rock { fill: #6e4733; stroke: #a88269; }
+:root[data-theme="dark"] .ico-rock .rock-hi { stroke: #9c745c; opacity: 0.5; }
+:root[data-theme="dark"] .ico-rock .vane { stroke: #d7ad56; }
+:root[data-theme="dark"] .ico-rock .sand { stroke: #8d7955; }
+:root[data-theme="dark"] .ico-rock .patrick, :root[data-theme="dark"] .ico-rock .rays { opacity: 0; }
+:root[data-theme="dark"] .ico-rock .star { opacity: 1; transition-delay: 280ms; }
+</style>
+<script>
+(()=>{const r=document.documentElement;let t=null;try{t=localStorage.getItem("tibo-clock.theme");}catch{}if(t==="light"||t==="dark"){r.dataset.theme=t;r.dataset.themePref=t;}else{r.dataset.theme=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";r.dataset.themePref="auto";}r.dataset.scheme=r.dataset.theme;})();
+(() => {
+  const $ = selector => document.querySelector(selector);
+  /* ---------- 昼夜显影切换（海星石屋 + 宝丽来显影底座） ---------- */
+  const root = document.documentElement;
+  const sysDark = matchMedia("(prefers-color-scheme: dark)");
+  const SURF = {
+    light: { bg: "#f1f2f4", surface: "#ffffff", line: "#e4e6ea", fill: "#f1f2f4", mark: "#e2e6f5" },
+    dark:  { bg: "#111214", surface: "#1c1e22", line: "#2d3036", fill: "#282b31", mark: "#2b314a" },
+  };
+  const FGC = {
+    light: { ink: "#17191e", muted: "#5a606b", accent: "#2b3a8c" },
+    dark:  { ink: "#e8eaee", muted: "#a3a9b4", accent: "#a9b5ff" },
+  };
+  const rgbHex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const lum = (rgb) => { const [r, g, b] = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const bezier = (x1, y1, x2, y2) => (x) => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let lo = 0, hi = 1, t = 0.5;
+    for (let i = 0; i < 32; i++) { t = (lo + hi) / 2; const bx = 3 * (1 - t) ** 2 * t * x1 + 3 * (1 - t) * t * t * x2 + t ** 3; if (bx < x) lo = t; else hi = t; }
+    return 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t * t * y2 + t ** 3;
+  };
+  const devEase = bezier(0.45, 0.05, 0.55, 0.95);
+  function flipAt(from, to, T) {
+    const yeq = Math.sqrt((lum(rgbHex(FGC[from].ink)) + 0.05) * (lum(rgbHex(FGC[to].ink)) + 0.05)) - 0.05;
+    const b0 = rgbHex(SURF[from].bg), b1 = rgbHex(SURF[to].bg), down = lum(b0) > lum(b1);
+    for (let t = 0; t <= T; t++) {
+      const k = devEase(t / T), yb = lum(b0.map((v, i) => v + (b1[i] - v) * k));
+      if (down ? yb <= yeq : yb >= yeq) return t;
+    }
+    return T;
+  }
+  let devAnims = [], schemeTimer = 0;
+  function syncThemeUI() {
+    const dark = root.dataset.theme === "dark";
+    const themeBtn = $("#theme-toggle");
+    if (themeBtn) {
+      const lbl = dark ? "切换到白天" : "切换到夜间";
+      themeBtn.setAttribute("aria-label", lbl);
+      themeBtn.title = lbl;
+    }
+    const f = $("#follow-sys");
+    if (f) f.hidden = root.dataset.themePref === "auto";
+  }
+  function applyTheme(to, animate = true) {
+    const from = root.dataset.theme === "dark" ? "dark" : "light";
+    if (from === to) return syncThemeUI();
+    root.dataset.theme = to;
+    syncThemeUI();
+    clearTimeout(schemeTimer);
+    devAnims.forEach((a) => a.cancel());
+    devAnims = [];
+    if (!animate || typeof CSS === "undefined" || !CSS.registerProperty || !root.animate) {
+      root.dataset.scheme = to;
+      return;
+    }
+    // 昼→夜 480ms，夜→昼 640ms（防暗适应晃眼）；文字在等对比点那一帧整体翻转，全程不糊
+    const T = to === "dark" ? 480 : 640, tf = flipAt(from, to, T);
+    const ease = "cubic-bezier(0.45, 0.05, 0.55, 0.95)", cs = getComputedStyle(root);
+    for (const k of Object.keys(SURF[to])) {
+      const cur = cs.getPropertyValue("--" + k).trim() || SURF[from][k];
+      devAnims.push(root.animate({ ["--" + k]: [cur, SURF[to][k]] }, { duration: T, easing: ease }));
+    }
+    const inkF = FGC[from].ink, inkT = FGC[to].ink;
+    const o1 = Math.min(80, tf * 0.5) / T, of = tf / T, o2 = Math.max(of + 0.02, (T - 160) / T);
+    for (const k of Object.keys(FGC[to])) {
+      const frames = k === "ink"
+        ? [{ offset: 0, v: inkF }, { offset: Math.max(0, of - 0.001), v: inkF }, { offset: of, v: inkT }, { offset: 1, v: inkT }]
+        : [{ offset: 0, v: FGC[from][k] }, { offset: o1, v: inkF }, { offset: Math.max(o1, of - 0.001), v: inkF },
+           { offset: of, v: inkT }, { offset: o2, v: inkT }, { offset: 1, v: FGC[to][k] }];
+      devAnims.push(root.animate(frames.map((x) => ({ offset: x.offset, ["--" + k]: x.v })), { duration: T, easing: "linear" }));
+    }
+    schemeTimer = setTimeout(() => { root.dataset.scheme = to; }, tf);
+  }
+  window.resetTheme = function () {
+    try { localStorage.removeItem("tibo-clock.theme"); } catch {}
+    root.dataset.themePref = "auto";
+    applyTheme(sysDark.matches ? "dark" : "light", true);
+  }
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("#theme-toggle")) return;
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.themePref = next;
+    try { localStorage.setItem("tibo-clock.theme", next); } catch {}
+    applyTheme(next, true);
+  });
+  sysDark.addEventListener?.("change", (e) => { if (root.dataset.themePref === "auto") applyTheme(e.matches ? "dark" : "light", true); });
+  document.addEventListener("DOMContentLoaded", syncThemeUI);
+  function restoreTheme() {
+    let value;
+    try { value = localStorage.getItem("tibo-clock.theme"); } catch { return; }
+    const pref = value === "dark" || value === "light" ? value : "auto";
+    root.dataset.themePref = pref;
+    applyTheme(pref === "auto" ? (sysDark.matches ? "dark" : "light") : pref, false);
+  }
+  window.addEventListener("storage", e => {
+    if (e.key === "tibo-clock.theme" || e.key === null) restoreTheme();
+  });
+  window.addEventListener("pageshow", restoreTheme);
+})();
+</script>
+
+<button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到夜间" title="切换到夜间"><svg class="ico-rock" viewBox="0 0 24 24" aria-hidden="true"><path class="patrick" d="M10.5 13.6l1.05 2.15 2.35.34-1.7 1.65.4 1.76H8.4l.4-1.76-1.7-1.65 2.35-.34z"/><g class="lid"><path class="vane" d="M12 12.2V9.4M10 10.6h4"/><path class="rock" d="M5 19.5a7 7 0 0 1 14 0Z"/><path class="rock-hi" d="M8.5 14.4q1.4-.9 2.7-.5"/></g><path class="sand" d="M2.5 19.5h19"/><g class="rays"><path d="M6.2 16.9l-2.6-.5M7.5 14.6l-2.1-1.5"/></g><path class="star" d="M6.2 3.2l.85 1.95 2.1.22-1.58 1.38.48 2.05-1.85-1.1-1.85 1.1.48-2.05-1.58-1.38 2.1-.22z"/></svg></button>
