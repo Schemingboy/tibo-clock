@@ -4,27 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Tibo 钟 · Codex 额度什么时候重置</title>
-<meta name="description" content="别再猜 Tibo 说的「明天」是几点了。把 Codex 重置预告钉在 12 小时表盘上，自动换算到你的时区；顺带看 Antigravity、Claude、MiniMax、Grok Bot。">
+<title>Tibo Clock · Codex Reset Tracker</title>
+<meta name="description" content="Live Codex reset clock in your local time zone, plus Claude, Antigravity, MiniMax, and Grok Bot.">
 <meta name="theme-color" content="#f1f2f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://schemingboy.github.io/tibo-clock/">
+<link rel="alternate" hreflang="en" href="https://schemingboy.github.io/tibo-clock/">
+<link rel="alternate" hreflang="zh-CN" href="https://schemingboy.github.io/tibo-clock/zh/">
 <link rel="icon" href="./assets/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<!-- 推广分享预览（换域名或预览图时只需改下面几行，替换 assets/og.jpg 即可） -->
+<!-- 推广分享预览（默认英文卡片；中文分享请用 /zh/，换预览图只需替换 assets/og.jpg） -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Tibo 钟">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:site_name" content="Tibo Clock">
 <meta property="og:url" content="https://schemingboy.github.io/tibo-clock/">
-<meta property="og:title" content="Tibo 钟 · Codex 额度什么时候重置">
-<meta property="og:description" content="把 Tibo 的重置预告画在 12 小时表盘上，自动换算到你的时区；顺带能挥鞭和上香。">
+<meta property="og:title" content="Tibo Clock · Codex Reset Tracker">
+<meta property="og:description" content="Live Codex reset clock in your local time zone, plus Claude, Antigravity, MiniMax, and Grok Bot.">
 <meta property="og:image" content="https://schemingboy.github.io/tibo-clock/assets/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Tibo 钟：Codex 重置预告表盘与左右挥鞭插画">
+<meta property="og:image:alt" content="Tibo Clock">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Tibo 钟 · Codex 额度什么时候重置">
-<meta name="twitter:description" content="把 Tibo 的重置预告画在 12 小时表盘上，自动换算到你的时区；顺带能挥鞭和上香。">
+<meta name="twitter:title" content="Tibo Clock · Codex Reset Tracker">
+<meta name="twitter:description" content="Live Codex reset clock in your local time zone, plus Claude, Antigravity, MiniMax, and Grok Bot.">
 <meta name="twitter:image" content="https://schemingboy.github.io/tibo-clock/assets/og.jpg">
 <!-- Tibo 钟工具页。纯静态单文件：浏览器直接读 AIHOT 公开接口。需经 http(s) 打开，file:// 的 null 来源会被接口的 CORS 拒绝。 -->
 <!-- 昼夜主题：首帧和切换动画共用同一套颜色。落地页与工具页各内嵌一份，存储键相同所以设置互通。 -->
@@ -835,8 +839,8 @@ let lang = document.documentElement.dataset.lang === 'en' ? 'en' : 'zh';
 const I18N = {
   zh: {
     brand: 'Tibo 钟',
-    title: 'Tibo 钟 · Codex 额度什么时候重置',
-    desc: '别再猜 Tibo 说的「明天」是几点了。把 Codex 重置预告钉在 12 小时表盘上，自动换算到你的时区；顺带看 Antigravity、Claude、MiniMax、Grok Bot。',
+    title: 'Tibo 钟 · Codex 重置提醒',
+    desc: '看 Codex 什么时候重置，自动换算本地时间，也能顺手看 Claude、Antigravity、MiniMax、Grok Bot。',
     langSwitch: 'EN',
     langAria: 'Switch to English',
     langTitle: 'Switch to English',
@@ -931,8 +935,8 @@ const I18N = {
   },
   en: {
     brand: 'Tibo Clock',
-    title: 'Tibo Clock · When does Codex reset next?',
-    desc: 'Stop guessing what "tomorrow" means in PST. Pin Tibo’s Codex reset callouts onto a 12-hour dial in your own time zone, alongside Antigravity, Claude, MiniMax, and Grok Bot.',
+    title: 'Tibo Clock · Codex Reset Tracker',
+    desc: 'Live Codex reset clock in your local time zone, plus Claude, Antigravity, MiniMax, and Grok Bot.',
     langSwitch: '中',
     langAria: '切换到中文',
     langTitle: '切换到中文',
@@ -2366,7 +2370,7 @@ function applyLang(next, persist = false) {
   if (ab) ab.innerHTML = T().aboutHtml;
   renderSoundBtn();
   renderTzBtn();
-  if (persist) saveLocal('lang', lang);
+  if (persist) { try { localStorage.setItem('tibo-clock.v1.lang', lang); } catch {} }
   draw();
 }
 langBtn.onclick = () => applyLang(lang === 'en' ? 'zh' : 'en', true);

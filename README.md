@@ -2,9 +2,10 @@
 
 [![Tibo 钟宣传动画](./assets/promo.gif)](https://schemingboy.github.io/tibo-clock/)
 
-把 Codex 负责人 Tibo 的额度重置预告钉在 12 小时表盘上：几点发的帖、预告落在哪段时间、换成你的时区是几号几点。顺带查看 Antigravity、Claude、MiniMax 和 Grok Bot 的公开重置动态。页面按浏览器语言自动切换中英文（右上角可随时手动切换）。
+看 Codex 什么时候重置，自动换算本地时间；也能顺手看 Claude、Antigravity、MiniMax、Grok Bot 的重置动态。按浏览器语言自动切中英文，右上角可手动切换。
 
-- **在线打开**：<https://schemingboy.github.io/tibo-clock/>
+- **英文分享链接**（默认英文预览卡片）：<https://schemingboy.github.io/tibo-clock/>
+- **中文分享链接**（中文预览卡片，自动跳回主表盘）：<https://schemingboy.github.io/tibo-clock/zh/>
 - **形态**：单页纯静态 HTML，无后端、无构建步骤、无登录、无追踪统计
 
 ## 功能
