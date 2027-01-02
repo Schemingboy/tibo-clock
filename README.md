@@ -11,11 +11,11 @@
 - 主表盘显示 Codex 的预告或重置时间，并列出本地、洛杉矶和北京的时间。
 - 点击记录查看原帖、翻译、发布时间和时区对照。
 - 汇总五个产品的近期动态，支持自动轮询、离线缓存和后台暂停。
-- 右下角香炉、昼夜主题、语言和时区偏好都保存在本机。
+- 右下角香炉支持全网共享累加计数；昼夜主题、语言和时区偏好保存在本机。
 
 ## 数据与隐私
 
-页面由浏览器直接请求 [AIHOT 的公开接口](https://github.com/KKKKhazix/AIHOT)，接口请求不带 cookie 和 Referer。项目没有后端，仅使用无 cookie 的 GoatCounter 统计基础访问量。时区、昼夜、语言与香炉计数仅保存在你的本地。
+页面由浏览器直接请求 [AIHOT 的公开接口](https://github.com/KKKKhazix/AIHOT)，接口请求不带 cookie 和 Referer。网站使用无 cookie 的 GoatCounter 统计基础访问量，并通过 `worker/` 下的 Cloudflare Worker + D1 汇总全网烧香总数（仅同步增量数字，不记录个人身份）。时区、昼夜与语言仅保存在你的本地。
 
 ## 本地运行
 

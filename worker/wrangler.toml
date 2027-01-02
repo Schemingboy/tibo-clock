@@ -1,0 +1,8 @@
+name = "tibo-clock-incense"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tibo-clock-incense"
+database_id = "879448e3-348e-4740-b447-d161e90e71ba"

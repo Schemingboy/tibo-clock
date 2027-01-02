@@ -806,7 +806,7 @@ button:disabled{cursor:default}
     </div>
     <div class="about-list">
       <p><strong>怎么看：</strong>表盘显示 Codex 的预告或重置时间。点表盘或时间可查看原文和时区对照，两侧插画可切换，右下角香炉可上香。</p>
-      <p><strong>数据与隐私：</strong>纯前端直连 <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT 的公开接口</a>，接口请求不带 cookie 和 Referer；无后端，仅使用无 cookie 的 GoatCounter 统计基础访问量。时区、昼夜、语言与香炉计数仅保存在你的本地。</p>
+      <p><strong>数据与隐私：</strong>纯前端直连 <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT 的公开接口</a>，接口请求不带 cookie 和 Referer；仅使用无 cookie 的 GoatCounter 统计基础访问量，并通过轻量云端计数器汇总全网烧香总数（不记录个人身份）。时区、昼夜与语言仅保存在你的本地。</p>
       <p><strong>声明：</strong>个人非商业开源小工具，与相关产品及 AIHOT 无隶属、合作或背书关系。</p>
     </div>
     <div class="about-foot">
@@ -922,7 +922,7 @@ const I18N = {
       </div>
       <div class="about-list">
         <p><strong>怎么看：</strong>表盘显示 Codex 的预告或重置时间。点表盘或时间可查看原文和时区对照，两侧插画可切换，右下角香炉可上香。</p>
-        <p><strong>数据与隐私：</strong>纯前端直连 <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT 的公开接口</a>，接口请求不带 cookie 和 Referer；无后端，仅使用无 cookie 的 GoatCounter 统计基础访问量。时区、昼夜、语言与香炉计数仅保存在你的本地。</p>
+        <p><strong>数据与隐私：</strong>纯前端直连 <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT 的公开接口</a>，接口请求不带 cookie 和 Referer；仅使用无 cookie 的 GoatCounter 统计基础访问量，并通过轻量云端计数器汇总全网烧香总数（不记录个人身份）。时区、昼夜与语言仅保存在你的本地。</p>
         <p><strong>声明：</strong>个人非商业开源小工具，与相关产品及 AIHOT 无隶属、合作或背书关系。</p>
       </div>
       <div class="about-foot">
@@ -1016,7 +1016,7 @@ const I18N = {
       </div>
       <div class="about-list">
         <p><strong>How it works:</strong> The dial shows Codex reset announcements and reset times. Click the dial or a timestamp to read the source post and compare time zones. The illustrations switch sides, and the censer adds a local incense count.</p>
-        <p><strong>Data &amp; privacy:</strong> The page connects directly to <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT’s public API</a> from your browser, without cookies or a referrer. There is no backend; basic page views are counted via cookieless GoatCounter. Your time zone, theme, language, and incense count stay on your device.</p>
+        <p><strong>Data &amp; privacy:</strong> The page connects directly to <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT’s public API</a> from your browser, without cookies or a referrer. Basic page views use cookieless GoatCounter, and the global incense total is aggregated via a lightweight counter endpoint without personal identifiers. Your time zone, theme, and language stay on your device.</p>
         <p><strong>Disclaimer:</strong> An independent, non-commercial open-source project with no affiliation, partnership, or endorsement from the products mentioned here or AIHOT.</p>
       </div>
       <div class="about-foot">
@@ -1051,7 +1051,8 @@ const localName=Intl.DateTimeFormat().resolvedOptions().timeZone;
 const deviceZone=['Asia/Chongqing','Asia/Chungking','Asia/Harbin','PRC','Asia/Chengdu'].includes(localName)?'Asia/Shanghai':localName;
 if(deviceZone&&!ZONES.some(([z])=>z===deviceZone))ZONES.push([deviceZone,'本地']);
 const savedZone=readLocal('zone',deviceZone);
-const storedCount=readLocal('incense',0);
+const storedCount=readLocal('incense',456);
+const INCENSE_API='https://tibo-clock-incense.gragon9625.workers.dev/incense';
 function validSnapshot(s){
   return s?.schemaVersion===1&&typeof s.revision==='string'&&s.revision&&
     Number.isFinite(Date.parse(s.checkedAt))&&Array.isArray(s.events)&&
@@ -1258,7 +1259,7 @@ const st = {
   zi: Math.max(0,ZONES.findIndex(([z])=>z===savedZone)),
   leftActive: false,
   soundOn: true,
-  prayCount: Number.isSafeInteger(storedCount)?storedCount:0,
+  prayCount: Number.isSafeInteger(storedCount)?Math.max(456,storedCount):456,
   sticks: 1,
   heat: 0,
   combo: 0
@@ -2213,6 +2214,7 @@ function fireCenserFeedback(censer) {
   const prevSticks = st.sticks;
   st.prayCount += 1;
   if(!saveLocal('incense',st.prayCount))censer.title=T().censerFail;
+  queueIncenseIncrement();
   st.sticks = Math.min(3, st.sticks + 1);
   st.combo += 1;
   st.heat = Math.min(1, st.heat + 0.22);
@@ -2381,16 +2383,118 @@ function applyLang(next, persist = false) {
 langBtn.onclick = () => applyLang(lang === 'en' ? 'zh' : 'en', true);
 applyLang(lang, false);
 
+let incensePending = 0;
+let incenseFlushTimer = null;
+let incenseInFlight = false;
+let incenseFailCount = 0;
+
+function syncCenserDisplay(n) {
+  if (!Number.isSafeInteger(n) || n < 0) return;
+  st.prayCount = n;
+  saveLocal('incense', n);
+  const cnt = document.getElementById('censer-count');
+  if (cnt) cnt.textContent = n.toLocaleString();
+  const censer = document.querySelector('[data-censer]');
+  if (censer) censer.setAttribute('aria-label', T().censerAria(n));
+}
+
+async function fetchGlobalIncense() {
+  if (incenseFailCount >= 2) return;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(INCENSE_API, {
+      method: 'GET',
+      signal: controller.signal,
+      credentials: 'omit',
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (Number.isSafeInteger(data?.count)) {
+      incenseFailCount = 0;
+      syncCenserDisplay(Math.max(data.count + incensePending, st.prayCount));
+    }
+  } catch {
+    incenseFailCount += 1;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function flushIncense() {
+  clearTimeout(incenseFlushTimer);
+  incenseFlushTimer = null;
+  if (incenseInFlight || incensePending <= 0 || incenseFailCount >= 2) return;
+  const batch = Math.min(20, incensePending);
+  incensePending -= batch;
+  incenseInFlight = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(INCENSE_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ delta: batch }),
+      signal: controller.signal,
+      credentials: 'omit',
+      keepalive: true,
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (Number.isSafeInteger(data?.count)) {
+      incenseFailCount = 0;
+      syncCenserDisplay(Math.max(data.count + incensePending, st.prayCount));
+    }
+  } catch {
+    incenseFailCount += 1;
+  } finally {
+    clearTimeout(timeout);
+    incenseInFlight = false;
+    if (incensePending > 0 && incenseFailCount < 2) {
+      incenseFlushTimer = setTimeout(flushIncense, 450);
+    }
+  }
+}
+
+function queueIncenseIncrement() {
+  incensePending += 1;
+  if (incenseFailCount >= 2) return;
+  clearTimeout(incenseFlushTimer);
+  incenseFlushTimer = setTimeout(flushIncense, 450);
+}
+
+function beaconPendingIncense() {
+  if (incensePending <= 0 || incenseFailCount >= 2) return;
+  const batch = Math.min(20, incensePending);
+  incensePending -= batch;
+  try {
+    if (navigator.sendBeacon) {
+      const ok = navigator.sendBeacon(INCENSE_API, new Blob([JSON.stringify({ delta: batch })], { type: 'text/plain' }));
+      if (ok) return;
+    }
+  } catch {}
+  fetch(INCENSE_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ delta: batch }),
+    credentials: 'omit',
+    keepalive: true,
+  }).catch(() => {});
+}
+
 refresh();
 poll();
+fetchGlobalIncense();
 function resume(){
-  if(document.hidden)return;
+  if(document.hidden){beaconPendingIncense();return;}
   tickClock();
   if(dayKey!==stamp(Date.now()).offset||Date.now()>=nextChange)refresh();
   poll();
 }
 document.addEventListener('visibilitychange',resume);
-window.addEventListener('online',()=>{for(const f of Object.values(feeds))if(!f.ok&&(f.problem==='offline'||f.problem==='连接失败'))f.next=0;resume()});
+window.addEventListener('pagehide',beaconPendingIncense);
+window.addEventListener('online',()=>{incenseFailCount=0;fetchGlobalIncense();for(const f of Object.values(feeds))if(!f.ok&&(f.problem==='offline'||f.problem==='连接失败'))f.next=0;resume()});
 window.addEventListener('storage',e=>{
   if(e.key==='tibo-clock.v1.incense'){
     st.prayCount=readLocal('incense',st.prayCount);
