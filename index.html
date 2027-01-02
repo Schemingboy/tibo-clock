@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Tibo Clock · Codex Reset Tracker</title>
 <meta name="description" content="Live Codex reset clock in your local time zone, plus Claude, Antigravity, MiniMax, and Grok Bot.">
 <meta name="theme-color" content="#f1f2f4" media="(prefers-color-scheme: light)">
@@ -806,7 +806,7 @@ button:disabled{cursor:default}
     </div>
     <div class="about-list">
       <p><strong>怎么看：</strong>表盘显示 Codex 的预告或重置时间。点表盘或时间可查看原文和时区对照，两侧插画可切换，右下角香炉可上香。</p>
-      <p><strong>数据与隐私：</strong>纯前端直连 <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT 的公开接口</a>，请求不带 cookie 和 Referer，无后端与统计脚本。时区、昼夜、语言与香炉计数仅保存在你的本地。</p>
+      <p><strong>数据与隐私：</strong>纯前端直连 <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT 的公开接口</a>，接口请求不带 cookie 和 Referer；无后端，仅使用无 cookie 的 GoatCounter 统计基础访问量。时区、昼夜、语言与香炉计数仅保存在你的本地。</p>
       <p><strong>声明：</strong>个人非商业开源小工具，与相关产品及 AIHOT 无隶属、合作或背书关系。</p>
     </div>
     <div class="about-foot">
@@ -922,7 +922,7 @@ const I18N = {
       </div>
       <div class="about-list">
         <p><strong>怎么看：</strong>表盘显示 Codex 的预告或重置时间。点表盘或时间可查看原文和时区对照，两侧插画可切换，右下角香炉可上香。</p>
-        <p><strong>数据与隐私：</strong>纯前端直连 <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT 的公开接口</a>，请求不带 cookie 和 Referer，无后端与统计脚本。时区、昼夜、语言与香炉计数仅保存在你的本地。</p>
+        <p><strong>数据与隐私：</strong>纯前端直连 <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT 的公开接口</a>，接口请求不带 cookie 和 Referer；无后端，仅使用无 cookie 的 GoatCounter 统计基础访问量。时区、昼夜、语言与香炉计数仅保存在你的本地。</p>
         <p><strong>声明：</strong>个人非商业开源小工具，与相关产品及 AIHOT 无隶属、合作或背书关系。</p>
       </div>
       <div class="about-foot">
@@ -1016,7 +1016,7 @@ const I18N = {
       </div>
       <div class="about-list">
         <p><strong>How it works:</strong> The dial shows Codex reset announcements and reset times. Click the dial or a timestamp to read the source post and compare time zones. The illustrations switch sides, and the censer adds a local incense count.</p>
-        <p><strong>Data &amp; privacy:</strong> The page connects directly to <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT’s public API</a> from your browser, without cookies or a referrer. There is no backend or analytics script. Your time zone, theme, language, and incense count stay on your device.</p>
+        <p><strong>Data &amp; privacy:</strong> The page connects directly to <a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noopener noreferrer">AIHOT’s public API</a> from your browser, without cookies or a referrer. There is no backend; basic page views are counted via cookieless GoatCounter. Your time zone, theme, language, and incense count stay on your device.</p>
         <p><strong>Disclaimer:</strong> An independent, non-commercial open-source project with no affiliation, partnership, or endorsement from the products mentioned here or AIHOT.</p>
       </div>
       <div class="about-foot">
@@ -2405,5 +2405,6 @@ document.addEventListener('click', e => {
   if (e.target.closest('#about-close') || e.target === aboutDialog) { aboutDialog?.close(); }
 });
 </script>
+<script data-goatcounter="https://tiboclock.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

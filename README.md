@@ -15,7 +15,7 @@
 
 ## 数据与隐私
 
-页面由浏览器直接请求 [AIHOT 的公开接口](https://github.com/KKKKhazix/AIHOT)，请求不带 cookie 和 Referer。项目没有后端，也没有统计脚本。时区、昼夜、语言与香炉计数仅保存在你的本地。
+页面由浏览器直接请求 [AIHOT 的公开接口](https://github.com/KKKKhazix/AIHOT)，接口请求不带 cookie 和 Referer。项目没有后端，仅使用无 cookie 的 GoatCounter 统计基础访问量。时区、昼夜、语言与香炉计数仅保存在你的本地。
 
 ## 本地运行
 
